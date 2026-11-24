@@ -3,15 +3,18 @@ import { logger } from "./middlewares/logger.js";
 import { addDatetime } from "./middlewares/addDatetime.js";
 import platsRouter from "./routes/plats.js";
 import commandesRouter from "./routes/commandes.js";
+import { notFound } from "./middlewares/notFound.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
+import { config } from "./config.js";
 
-const PORT = 3002;
 const app = express();
-app.use(express.json());
-
-// middlewares
 
 // branchement du middleware en global:
 app.use(logger);
+
+app.use(express.json());
+
+// middlewares
 
 app.get("/health", addDatetime, (req, res) => {
   res.json({ status: "ok", horodatage: req.dt });
@@ -19,8 +22,13 @@ app.get("/health", addDatetime, (req, res) => {
 
 app.use("/api/plats", platsRouter);
 app.use("/api/commandes", commandesRouter);
-app.use((req, res) => res.status(404).json({ erreur: "Route inconnue" }));
 
-app.listen(PORT, () =>
-  console.log(`Backend PauseDej sur http://localhost:${PORT}`),
+// gestion des routes inconnues
+app.use(notFound);
+
+// Gestion centralisée des erreurs
+app.use(errorHandler);
+
+app.listen(config.port, () =>
+  console.log(`Backend PauseDej sur http://localhost:${config.port}`),
 );
