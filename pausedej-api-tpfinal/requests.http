@@ -1,0 +1,39 @@
+@base = http://localhost:3002
+@tokenEmploye = COLLER_LE_TOKEN_EMPLOYE
+@tokenEtudiant = COLLER_LE_TOKEN_ETUDIANT
+
+### 1) Inscription d'une étudiante (une seule fois ; ensuite 409 « déjà existant », c'est normal)
+POST {{base}}/api/auth/register
+Content-Type: application/json
+
+{"email":"alice@example.test","password":"MotDePasseDemo2026!"}
+
+### 2) Connexion étudiante → copier "token" dans @tokenEtudiant
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"email":"alice@example.test","password":"MotDePasseDemo2026!"}
+
+### 3) Connexion employé → copier "token" dans @tokenEmploye
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"email":"employe@example.test","password":"MotDePasseDemo2026!"}
+
+### 4) L'étudiante passe une commande → 201 (noter l'"id" de la réponse)
+POST {{base}}/api/commandes
+Authorization: Bearer {{tokenEtudiant}}
+Content-Type: application/json
+
+{"lignes":[{"platId":1,"quantite":1}]}
+
+### 5) File de préparation (employé) → 200, la commande doit apparaître
+GET {{base}}/api/commandes/a-preparer
+Authorization: Bearer {{tokenEmploye}}
+
+### 6) File de préparation sans jeton → 401
+GET {{base}}/api/commandes/a-preparer
+
+### 7) File de préparation par une étudiante → 403
+GET {{base}}/api/commandes/a-preparer
+Authorization: Bearer {{tokenEtudiant}}
